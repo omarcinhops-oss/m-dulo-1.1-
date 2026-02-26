@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 1.1: Un Ecosistema Compartido</title>
+    
+    <style>
+        :root {
+            --unam-blue: #002456;
+            --unam-gold: #E5A823;
+            --unam-dark: #001a3d;
+            --vial-red: #b91c1c;
+            --safety-green: #10b981;
+        }
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: var(--unam-dark);
+            color: white; font-family: 'Open Sans', sans-serif, system-ui;
+            overflow: hidden;
+        }
+        #loader {
+            position: fixed; inset: 0; background: var(--unam-dark);
+            display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        .loader-bus { font-size: 3rem; color: var(--unam-gold); animation: bounce 1s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    </style>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'unam-blue': '#002456',
+                        'unam-gold': '#E5A823',
+                        'unam-dark': '#001a3d',
+                        'vial-red': '#b91c1c',
+                    },
+                    fontFamily: {
+                        'title': ['Montserrat', 'sans-serif'],
+                        'body': ['Open Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+        .moving-lines {
+            position: absolute; width: 100%; height: 100%;
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(229,168,35,0.06) 50px, rgba(229,168,35,0.06) 100px);
+            animation: moveRoad 3s linear infinite; z-index: 0;
+        }
+        @keyframes moveRoad { from { background-position: 0 0; } to { background-position: 0 100px; } }
+
+        .progress-road { height: 4px; background: rgba(255,255,255,0.1); position: relative; width: 100%; }
+        #busTracker {
+            position: absolute; top: 50%; left: 0%; transform: translate(-50%, -50%);
+            transition: left 0.1s linear; z-index: 70;
+            filter: drop-shadow(0 0 8px var(--unam-gold));
+        }
+
+        /* Ondas de protección animadas */
+        .safety-ripple {
+            position: absolute;
+            border: 2px solid var(--unam-gold);
+            border-radius: 50%;
+            animation: rippleEffect 4s linear infinite;
+            opacity: 0;
+        }
+        @keyframes rippleEffect {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .snap-center { scroll-snap-align: center; }
+        .text-shadow-heavy { text-shadow: 4px 4px 8px rgba(0,0,0,0.9); }
+        
+        .benefit-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .benefit-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background-color: var(--unam-blue);
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-unam-dark antialiased overflow-hidden text-white font-body">
+
+    <div id="loader">
+        <div class="loader-bus"><i class="fa-solid fa-bus-simple"></i></div>
+        <p class="mt-4 font-black tracking-widest text-unam-gold uppercase text-xs">Cargando Ecosistema Compartido...</p>
+    </div>
+
+    <div class="moving-lines"></div>
+
+    <!-- HEADER CON LEYENDA OBLIGATORIA -->
+    <div class="absolute top-0 left-0 w-full z-[60] bg-unam-blue border-b-2 border-unam-gold shadow-2xl">
+        <div class="px-6 py-4">
+            <div class="flex justify-between items-center mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-black uppercase tracking-[0.2em] text-unam-gold">Módulo 1.1: Convivencia en CU</span>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <span class="hidden md:flex items-center gap-2 text-[10px] font-black text-white italic animate-pulse bg-white/10 px-4 py-1.5 rounded-full border border-white/20">
+                        <i class="fa-solid fa-hand-pointer text-unam-gold"></i> dar clic aquí para visualizar en pantalla completa
+                    </span>
+                    <button onclick="toggleFullScreen()" class="bg-unam-gold text-unam-blue p-2.5 rounded-xl hover:bg-white transition-all shadow-xl active:scale-90">
+                        <i class="fa-solid fa-expand text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="progress-road rounded-full">
+                <div id="busTracker" class="text-unam-gold text-2xl md:text-4xl">
+                    <i class="fa-solid fa-bus"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVEGACIÓN -->
+    <div class="absolute inset-y-0 left-0 right-0 flex justify-between items-center px-4 md:px-8 pointer-events-none z-50">
+        <button onclick="scrollPrev()" class="pointer-events-auto w-12 h-12 md:w-24 md:h-24 bg-unam-gold text-unam-blue rounded-full shadow-2xl flex items-center justify-center text-xl md:text-4xl active:scale-90 transition-all border-4 md:border-8 border-unam-blue hover:scale-110">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button onclick="scrollNext()" class="pointer-events-auto w-12 h-12 md:w-24 md:h-24 bg-unam-gold text-unam-blue rounded-full shadow-2xl flex items-center justify-center text-xl md:text-4xl active:scale-90 transition-all border-4 md:border-8 border-unam-blue hover:scale-110">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- TRACK DE DIAPOSITIVAS -->
+    <div id="sliderTrack" class="flex w-full h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth hide-scrollbar relative z-10">
+        
+        <!-- 1: PORTADA -->
+        <section class="snap-center w-full h-full flex-shrink-0 flex items-center justify-center px-6">
+            <div class="max-w-6xl w-full text-center lg:text-left flex flex-col lg:flex-row items-center gap-12">
+                <div class="flex-1">
+                    <h1 class="text-6xl md:text-9xl font-black text-white leading-[0.8] uppercase text-shadow-heavy mb-8 tracking-tighter">
+                        Un Ecosistema <br><span class="text-unam-gold italic font-extrabold">Compartido</span>
+                    </h1>
+                    <div class="bg-unam-blue/60 backdrop-blur-md border-l-[12px] border-unam-gold p-8 mb-10 rounded-r-3xl">
+                        <p class="text-white text-xl md:text-3xl font-bold leading-tight uppercase tracking-tight">
+                            "Donde cada actor tiene un lugar y necesidades particulares."
+                        </p>
+                    </div>
+                    <button onclick="scrollNext()" class="bg-white text-unam-blue px-14 py-7 rounded-3xl font-black text-2xl md:text-4xl shadow-2xl hover:bg-unam-gold hover:scale-105 active:scale-95 transition-all uppercase border-b-[10px] border-black/20 text-shadow-none">
+                        COMENZAR <i class="fa-solid fa-play-circle ml-3 text-unam-blue"></i>
+                    </button>
+                </div>
+                <div class="flex-1 hidden lg:flex justify-center items-center">
+                    <div class="relative w-96 h-96 flex items-center justify-center">
+                        <i class="fa-solid fa-users-viewfinder text-[280px] text-white/10 absolute"></i>
+                        <i class="fa-solid fa-bus-simple text-[180px] text-unam-gold"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2: ESPACIO VIVO -->
+        <section class="snap-center w-full h-full flex-shrink-0 flex items-center justify-center bg-slate-100 px-6 py-12 overflow-y-auto lg:overflow-hidden text-unam-blue text-shadow-none">
+            <div class="max-w-7xl w-full">
+                <div class="flex items-center gap-6 mb-12">
+                    <div class="w-16 h-16 bg-unam-blue text-white rounded-3xl flex items-center justify-center text-4xl shadow-xl"><i class="fa-solid fa-city"></i></div>
+                    <h2 class="text-4xl md:text-8xl font-black uppercase italic tracking-tighter leading-none">Espacio Vivo</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 text-shadow-none">
+                    <div class="space-y-8">
+                        <p class="text-xl md:text-3xl font-bold text-gray-800 leading-tight">
+                            CU es un espacio donde a diario conviven <span class="bg-unam-blue text-white px-2">decenas de miles de personas</span> en movimiento: estudiantes, profesores, trabajadores y visitantes.
+                        </p>
+                        <div class="bg-white p-8 rounded-[3rem] shadow-2xl border-l-[15px] border-unam-blue relative overflow-hidden">
+                            <p class="text-lg md:text-xl font-semibold text-gray-700 leading-relaxed italic mb-8">
+                                "Estudiantes caminando o en bicicleta hacia sus clases, profesores y trabajadores desplazándose entre facultades, visitantes recorriendo el campus y Pumabuses transportando pasajeros."
+                            </p>
+                            <div class="flex justify-around border-t-2 border-slate-100 pt-6 text-unam-blue">
+                                <div class="text-center"><i class="fa-solid fa-user-graduate text-3xl mb-1"></i><p class="text-[9px] font-black uppercase">Alumnos</p></div>
+                                <div class="text-center"><i class="fa-solid fa-bicycle text-3xl mb-1"></i><p class="text-[9px] font-black uppercase">Ciclistas</p></div>
+                                <div class="text-center"><i class="fa-solid fa-briefcase text-3xl mb-1"></i><p class="text-[9px] font-black uppercase">Personal</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-unam-blue p-10 rounded-[4rem] text-white shadow-2xl flex flex-col justify-center border-b-[20px] border-unam-gold">
+                        <i class="fa-solid fa-bus text-6xl text-unam-gold mb-4"></i>
+                        <p class="text-lg md:text-xl leading-relaxed">Todos comparten las mismas vialidades, formando un ecosistema en el que cada actor tiene necesidades particulares que tú, como operador, debes garantizar.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3: UN ENTORNO ÚNICO -->
+        <section class="snap-center w-full h-full flex-shrink-0 flex items-center justify-center bg-white px-6 py-12 text-unam-blue text-shadow-none">
+            <div class="max-w-7xl w-full">
+                <h2 class="text-4xl md:text-7xl font-black mb-12 uppercase text-center tracking-tighter leading-none">Entorno Único</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                    <div class="lg:col-span-7 space-y-8">
+                        <div class="flex gap-8 items-start p-10 rounded-[3rem] bg-slate-50 border-l-[12px] border-unam-gold shadow-lg">
+                            <i class="fa-solid fa-street-view text-7xl text-unam-blue opacity-40"></i>
+                            <div>
+                                <h4 class="text-2xl font-black uppercase mb-2">Campus Peatonal</h4>
+                                <p class="text-xl md:text-2xl font-bold text-gray-700 leading-snug">
+                                    CU fue diseñado como <strong>campus peatonal al interior</strong>. Islas y pasillos priorizan siempre al caminante.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-8 rounded-[3rem] border-l-[12px] border-unam-blue flex gap-6">
+                            <i class="fa-solid fa-road-circle-exclamation text-6xl text-unam-gold opacity-40"></i>
+                            <p class="text-xl md:text-2xl font-bold text-gray-700 leading-tight">
+                                Hay banquetas angostas y espacios abiertos masivos que obligan al operador a extremar precauciones.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 bg-vial-red p-12 rounded-[5rem] text-white text-center shadow-2xl border-b-[20px] border-black/20 flex flex-col justify-center">
+                        <p class="text-4xl md:text-6xl font-black uppercase italic mb-6 leading-none text-white">Preferencia</p>
+                        <p class="text-2xl md:text-3xl font-bold leading-tight uppercase tracking-widest text-unam-gold">SIEMPRE</p>
+                        <p class="mt-8 text-lg font-semibold italic">"Debes esperar que en cualquier momento alguien cruce, incluso fuera de cruces marcados."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4: CONVIVENCIA DIARIA -->
+        <section class="snap-center w-full h-full flex-shrink-0 flex items-center justify-center bg-slate-200 px-6 text-shadow-none">
+            <div class="max-w-6xl w-full text-unam-blue">
+                <h2 class="text-4xl md:text-8xl font-black mb-10 uppercase text-center tracking-tighter">Hora Pico</h2>
+                <div class="bg-white p-10 md:p-14 rounded-[5rem] shadow-2xl border-t-[30px] border-vial-red relative overflow-hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="text-center lg:text-left">
+                            <div class="flex items-center gap-6 mb-8">
+                                <div class="w-24 h-24 bg-vial-red text-white rounded-[2rem] flex items-center justify-center text-6xl shadow-2xl animate-pulse"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                                <div>
+                                    <h3 class="text-4xl md:text-7xl font-black text-vial-red leading-none italic">06:00 - 09:00</h3>
+                                    <p class="text-xl font-black text-gray-400 uppercase tracking-widest">HORARIO CRÍTICO</p>
+                                </div>
+                            </div>
+                            <p class="text-xl md:text-3xl font-bold text-gray-800 leading-tight mb-8 text-shadow-none">
+                                Cientos de estudiantes descienden del Metro o llegan en bici, caminando apresurados hacia sus facultades.
+                            </p>
+                        </div>
+                        <div class="bg-unam-blue text-white p-10 rounded-[3.5rem] shadow-xl border-l-[20px] border-unam-gold">
+                            <p class="text-xl md:text-2xl font-black italic">
+                                "Entender esta dinámica te ayudará a anticipar riesgos y actuar con precaución y empatía."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5: EL VALOR DE TU PRECAUCIÓN (REPLAZO DEL JUEGO) -->
+        <section class="snap-center w-full h-full flex-shrink-0 flex items-center justify-center bg-unam-blue px-6 relative overflow-hidden">
+            <div class="max-w-7xl w-full relative z-10 text-shadow-none">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none mb-4">El Valor de tu <br><span class="text-unam-gold">Precaución</span></h2>
+                    <p class="text-xl md:text-2xl font-bold text-blue-100 uppercase tracking-[0.2em]">Tu seguridad es la de todos</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Impacto Peatón -->
+                    <div class="benefit-card bg-white p-8 rounded-[2.5rem] shadow-2xl flex flex-col items-center text-center">
+                        <div class="w-20 h-20 bg-cyan-100 text-cyan-600 rounded-full flex items-center justify-center text-4xl mb-6 shadow-inner">
+                            <i class="fa-solid fa-person-walking"></i>
+                        </div>
+                        <h4 class="text-unam-blue font-black text-xl mb-4 uppercase">Para el Peatón</h4>
+                        <p class="text-gray-600 font-bold leading-snug">Garantizas un espacio seguro para caminar sin miedo, respetando la esencia original del campus.</p>
+                    </div>
+                    <!-- Impacto Ciclista -->
+                    <div class="benefit-card bg-white p-8 rounded-[2.5rem] shadow-2xl flex flex-col items-center text-center">
+                        <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-4xl mb-6 shadow-inner">
+                            <i class="fa-solid fa-bicycle"></i>
+                        </div>
+                        <h4 class="text-unam-blue font-black text-xl mb-4 uppercase">Para el Ciclista</h4>
+                        <p class="text-gray-600 font-bold leading-snug">Permites una movilidad sustentable compartiendo la vía con distancia y respeto mutuo.</p>
+                    </div>
+                    <!-- Impacto Pasajero -->
+                    <div class="benefit-card bg-white p-8 rounded-[2.5rem] shadow-2xl flex flex-col items-center text-center">
+                        <div class="w-20 h-20 bg-yellow-100 text-unam-gold rounded-full flex items-center justify-center text-4xl mb-6 shadow-inner">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <h4 class="text-unam-blue font-black text-xl mb-4 uppercase">Para el Pasajero</h4>
+                        <p class="text-gray-600 font-bold leading-snug">Ofreces un viaje digno y sin sobresaltos, evitando caídas por frenados bruscos innecesarios.</p>
+                    </div>
+                    <!-- Impacto Profesional -->
+                    <div class="benefit-card bg-white p-8 rounded-[2.5rem] shadow-2xl flex flex-col items-center text-center border-b-8 border-unam-gold">
+                        <div class="w-20 h-20 bg-blue-100 text-unam-blue rounded-full flex items-center justify-center text-4xl mb-6 shadow-inner">
+                            <i class="fa-solid fa-id-card"></i>
+                        </div>
+                        <h4 class="text-unam-blue font-black text-xl mb-4 uppercase">Para Ti</h4>
+                        <p class="text-gray-600 font-bold leading-snug">Dignificas tu labor profesional como operador del sistema de transporte más importante de la UNAM.</p>
+                    </div>
+                </div>
+
+                <div class="mt-12 flex justify-center items-center gap-12 opacity-50 pointer-events-none">
+                    <div class="w-24 h-24 bg-unam-gold rounded-full safety-ripple"></div>
+                    <div class="w-24 h-24 bg-unam-gold rounded-full safety-ripple" style="animation-delay: 2s"></div>
+                    <i class="fa-solid fa-bus text-6xl text-unam-gold"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6: RESPONSABILIDAD COMPARTIDA -->
+        <section class="snap-center w-full h-full flex-shrink-0 flex items-center justify-center bg-vial-red px-6 relative text-shadow-none text-center">
+            <div class="absolute inset-0 opacity-30 bg-[repeating-linear-gradient(45deg,#000,#000_15px,#fff_15px,#fff_30px)]"></div>
+            <div class="max-w-6xl w-full z-10">
+                <h2 class="text-4xl md:text-8xl font-black text-white uppercase italic mb-10 text-shadow-heavy tracking-tighter leading-none">Responsabilidad <br>Compartida</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 text-white">
+                    <div class="bg-unam-dark p-10 rounded-[3rem] border-8 border-white shadow-2xl flex flex-col gap-6 hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-shield-heart text-6xl text-unam-gold"></i>
+                        <p class="text-xl md:text-3xl font-bold leading-tight">
+                            Peatones, ciclistas, automovilistas y operadores somos <span class="text-unam-gold underline font-black">responsables</span> de la seguridad de los demás.
+                        </p>
+                    </div>
+                    <div class="bg-unam-dark p-10 rounded-[3rem] border-8 border-white shadow-2xl flex flex-col gap-6 hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-triangle-exclamation text-6xl text-unam-gold"></i>
+                        <p class="text-xl md:text-3xl font-bold leading-tight">
+                            Quienes conducen vehículos de motor deben hacerlo de manera <span class="text-unam-gold font-black underline decoration-4">precautoria</span> siempre.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7: QUIZ FINAL (6 PREGUNTAS) -->
+        <section class="snap-center w-full h-full flex-shrink-0 flex items-center justify-center bg-unam-gold px-4 text-shadow-none text-unam-blue">
+            <div class="max-w-5xl w-full py-12">
+                <div id="quizContainer" class="bg-white rounded-[4rem] shadow-2xl flex flex-col overflow-hidden border-[15px] border-unam-blue relative">
+                    <div class="bg-unam-blue p-8 flex justify-between items-center text-white border-b-[10px] border-unam-gold">
+                        <div class="flex items-center gap-4 font-black italic">
+                            <i class="fa-solid fa-clipboard-check text-unam-gold text-4xl"></i>
+                            <span class="text-2xl md:text-3xl uppercase tracking-tighter leading-none">Evaluación 1.1</span>
+                        </div>
+                        <div class="flex gap-3" id="quizStepDots"></div>
+                    </div>
+                    <div id="questionWrapper" class="p-12 min-h-[450px] flex flex-col justify-center bg-slate-50">
+                        <div id="questionText" class="text-2xl md:text-5xl font-black text-unam-blue mb-12 leading-tight italic uppercase text-center tracking-tighter">Cargando evaluación...</div>
+                        <div id="optionsContainer" class="grid grid-cols-1 gap-5"></div>
+                    </div>
+                    <div id="quizFeedback" class="mx-12 mb-12 p-10 rounded-[3rem] font-black text-center hidden text-2xl md:text-3xl shadow-xl border-8"></div>
+                </div>
+
+                <div id="quizResult" class="hidden text-center bg-unam-blue p-12 md:p-24 rounded-[6rem] border-[20px] border-white text-white shadow-[0_0_100px_rgba(0,0,0,0.5)]">
+                    <div class="text-[10rem] leading-none mb-8 text-unam-gold">🏅</div>
+                    <h2 class="text-6xl md:text-9xl font-black mb-10 uppercase text-white leading-none text-shadow-heavy">¡LISTO!</h2>
+                    <p id="resultScore" class="text-3xl md:text-5xl font-black mb-16 uppercase tracking-widest text-center border-y border-white/20 py-6 inline-block"></p>
+                    
+                    <div class="flex flex-col md:flex-row gap-8 justify-center">
+                        <button onclick="restartQuiz()" class="bg-white text-unam-blue px-12 py-7 rounded-[3rem] font-black text-3xl shadow-2xl active:scale-95 transition-all uppercase">Reintentar</button>
+                        <button onclick="finalizarModulo()" class="bg-unam-gold text-unam-blue px-16 py-8 rounded-[3rem] font-black text-4xl md:text-6xl shadow-2xl active:scale-95 transition-all uppercase border-b-[15px] border-black/20 animate-pulse">
+                            FINALIZAR <i class="fa-solid fa-flag-checkered ml-3 text-unam-blue"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const track = document.getElementById('sliderTrack');
+        const busTracker = document.getElementById('busTracker');
+        
+        window.onload = () => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.remove(), 500);
+            loadQ(0);
+        };
+
+        // Scroll Tracker para el bus superior
+        track.addEventListener('scroll', () => {
+            const scrollTotal = track.scrollWidth - track.clientWidth;
+            const progress = (track.scrollLeft / (scrollTotal || 1)) * 100;
+            busTracker.style.left = progress + '%';
+        });
+
+        function scrollNext() { track.scrollBy({ left: window.innerWidth, behavior: 'smooth' }); }
+        function scrollPrev() { track.scrollBy({ left: -window.innerWidth, behavior: 'smooth' }); }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+                else if (document.documentElement.webkitRequestFullscreen) document.documentElement.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        function finalizarModulo() {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            const res = document.getElementById('resultScore');
+            res.innerHTML = "¡CONCLUIDO!<br><span class='text-unam-gold text-2xl'>Módulo 1.1 finalizado con éxito.</span>";
+        }
+
+        // --- EXAMEN AMPLIADO (6 PREGUNTAS) ---
+        const quizData = [
+            { q: "¿Quién tiene la máxima prioridad en el campus?", o: ["Pumabús", "Peatones", "Ciclistas"], a: 1, f: "El peatón es siempre la prioridad #1 en Ciudad Universitaria." },
+            { q: "¿Qué horario se considera de mayor afluencia?", o: ["06:00 a 09:00", "12:00 a 15:00", "19:00 a 22:00"], a: 0, f: "Entre las 6 y 9 am se registra el flujo máximo escolar." },
+            { q: "¿Cómo fue diseñado CU en su zona interior?", o: ["Vialidad mixta", "Campus peatonal", "Circuito de alta velocidad"], a: 1, f: "CU se diseñó para priorizar al peatón en su interior (Islas y pasillos)." },
+            { q: "¿Qué debe esperar el operador respecto al peatón?", o: ["Cruces solo en cebras", "Cruces en cualquier punto", "Respeto a los semáforos"], a: 1, f: "Debes esperar cruces en cualquier momento, incluso fuera de zonas marcadas." },
+            { q: "Quienes conducen vehículos de motor deben...", o: ["Llegar rápido a la base", "Conducir de forma precautoria", "Solo evitar baches"], a: 1, f: "Debes reconocer el riesgo de tu vehículo y conducir con precaución absoluta." },
+            { q: "¿Quién es responsable de la seguridad vial?", o: ["Solo el operador", "Solo peatones", "Todos los usuarios"], a: 2, f: "La responsabilidad es compartida entre todos los que transitamos CU." }
+        ];
+
+        let currentQ = 0, score = 0;
+
+        function loadQ(idx) {
+            currentQ = idx;
+            const q = quizData[idx];
+            document.getElementById('questionText').innerText = q.q;
+            document.getElementById('quizFeedback').classList.add('hidden');
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            q.o.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = "w-full text-left p-6 md:p-10 rounded-[2.5rem] border-8 border-slate-200 font-black text-xl md:text-4xl text-unam-blue bg-white shadow-xl active:scale-95 transition-all hover:bg-slate-50";
+                b.innerText = opt;
+                b.onclick = () => {
+                    document.querySelectorAll('#optionsContainer button').forEach(btn => btn.disabled = true);
+                    const feedback = document.getElementById('quizFeedback');
+                    feedback.classList.remove('hidden');
+                    if (i === q.a) {
+                        score++;
+                        b.classList.replace('border-slate-200', 'border-green-600');
+                        feedback.innerHTML = "<i class='fa-solid fa-circle-check mr-2'></i> ¡CORRECTO!";
+                        feedback.className = "mx-10 mb-10 p-10 rounded-[3rem] font-black text-center block bg-green-600 text-white text-3xl shadow-2xl border-b-[15px] border-green-800 animate-bounce";
+                    } else {
+                        b.classList.replace('border-slate-200', 'border-vial-red');
+                        feedback.innerHTML = "<i class='fa-solid fa-circle-xmark mr-2'></i> INCORRECTO";
+                        feedback.className = "mx-10 mb-10 p-10 rounded-[3rem] font-black text-center block bg-vial-red text-white text-3xl shadow-2xl border-b-[15px] border-red-800";
+                    }
+                    setTimeout(() => {
+                        if (currentQ < quizData.length - 1) loadQ(currentQ + 1);
+                        else finish();
+                    }, 3000);
+                };
+                container.appendChild(b);
+            });
+
+            const stepDots = document.getElementById('quizStepDots');
+            stepDots.innerHTML = '';
+            quizData.forEach((_, i) => {
+                const d = document.createElement('div');
+                d.className = i === idx ? "w-16 h-4 rounded-full bg-unam-gold shadow-md" : "w-4 h-4 rounded-full bg-white/40";
+                stepDots.appendChild(d);
+            });
+        }
+
+        function finish() {
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('quizResult').classList.remove('hidden');
+            document.getElementById('resultScore').innerText = `CALIFICACIÓN: ${score} DE ${quizData.length}`;
+        }
+
+        function restartQuiz() {
+            score = 0;
+            document.getElementById('quizContainer').classList.remove('hidden');
+            document.getElementById('quizResult').classList.add('hidden');
+            loadQ(0);
+        }
+    </script>
+</body>
+</html>
